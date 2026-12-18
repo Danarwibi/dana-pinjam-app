@@ -257,7 +257,7 @@
         <div class="field"><label for="f-sampai">Sampai tanggal</label><input type="date" id="f-sampai" data-filter="sampai" value="${ui.sampai}"></div>
         <div class="field"><label for="f-jenis">Jenis</label><select id="f-jenis" data-filter="jenis"><option value="">Semua jenis</option>
         ${Object.keys(L.JENIS).map(k => `<option value="${k}" ${ui.jenis === k ? 'selected' : ''}>${L.JENIS[k].label}</option>`).join('')}</select></div></div></div>
-      <div class="stack" id="hasil" aria-live="polite"></div></div>`;
+      <div class="stack" id="hasil" aria-live="polite"></div>${db.transaksi.length ? '<button class="btn polos" data-aksi="reset-transaksi">Reset transaksi</button>' : ''}</div>`;
   }
   function gambarRiwayat() {
     const ada = ui.dari || ui.sampai || ui.jenis;
@@ -310,6 +310,8 @@
         <p class="small">${akhir ? 'Cadangan terakhir dibuat ' + tgl(akhir) : 'Belum pernah dicadangkan'}</p></div>
         <div class="baris rata"><button class="btn utama" data-aksi="cadangkan">Buat cadangan</button><button class="btn" data-aksi="pulihkan">Pulihkan</button></div>
         <input type="file" id="file" accept=".json,application/json" hidden></div>
+      <div class="panel isi stack"><div><h2>Reset transaksi</h2><p class="muted">Menghapus semua transaksi dan pinjaman. Data diri peminjam dan pengaturan tetap ada.</p></div>
+        <button class="btn" data-aksi="reset-transaksi">Reset transaksi</button></div>
       <div class="panel isi stack"><div><h2>Hapus semua data</h2><p class="muted">Menghapus semua peminjam, pinjaman, dan transaksi.</p></div>
         <button class="btn" data-aksi="hapus-semua">Hapus semua data</button></div></div>`;
   }
@@ -617,6 +619,12 @@
       judul: 'Bunga dan denda bawaan', tombol: 'Simpan', isi: fieldBunga(db.pengaturan.bunga) + fieldDenda(db.pengaturan.denda), siap: siapBunga,
       onKirim(form) { const s = {}, b = bacaBunga(form, s), a = bacaDenda(form, s); if (bersih(form, s) && simpan(d => { d.pengaturan.bunga = b; d.pengaturan.denda = a; })) selesai('Bunga dan denda bawaan disimpan'); }
     }),
+    'reset-transaksi': () => {
+      const t = db.transaksi.length, l = db.pinjaman.length;
+      if (!t && !l) return toast('Belum ada transaksi');
+      tanya('Reset transaksi?', `${t} transaksi dan ${l} pinjaman akan dihapus, sehingga saldo, hutang, dan laba kembali ke nol. Data diri peminjam tetap ada. Tindakan ini tidak dapat dibatalkan. Buat cadangan dulu jika data masih diperlukan.`, 'Reset transaksi',
+        () => { if (simpan(d => { d.transaksi = []; d.pinjaman = []; })) selesai('Semua transaksi dihapus'); });
+    },
     'hapus-semua': () => tanya('Hapus semua data?', 'Semua peminjam, pinjaman, dan transaksi akan hilang dari perangkat ini. Tindakan ini tidak dapat dibatalkan. Buat cadangan dulu jika data masih diperlukan.', 'Hapus semua data',
       () => { if (simpan(d => { d.peminjam = []; d.pinjaman = []; d.transaksi = []; })) selesai('Semua data dihapus'); })
   };
