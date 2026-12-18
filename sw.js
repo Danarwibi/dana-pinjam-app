@@ -1,7 +1,7 @@
 /* Menyimpan file aplikasi agar dapat dibuka tanpa internet.
    Naikkan VERSI setiap kali file aplikasi berubah. */
 const AWALAN = 'dana-pinjam-';
-const VERSI = AWALAN + 'v5';
+const VERSI = AWALAN + 'v6';
 const FILE = ['./', 'index.html', 'style.css', 'logic.js', 'app.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => e.waitUntil(

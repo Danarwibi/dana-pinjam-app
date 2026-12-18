@@ -92,8 +92,7 @@
     if (!db.peminjam.length) return `<div class="stack"><h1>Dana Pinjam</h1>${ajakanPasang()}
       <div class="panel kosong"><h2>Belum ada peminjam</h2>
       <p class="muted">Tambahkan peminjam, lalu catat pinjamannya. Semua data tersimpan di perangkat ini.</p>
-      <button class="btn utama" data-aksi="tambah-peminjam">Tambah peminjam</button>
-      ${db.transaksi.length ? '' : '<button class="btn polos" data-aksi="contoh">Coba dengan data contoh</button>'}</div></div>`;
+      <button class="btn utama" data-aksi="tambah-peminjam">Tambah peminjam</button></div></div>`;
     const semua = db.pinjaman.map(hitung);
     const jml = k => semua.filter(h => h.status !== 'macet').reduce((s, h) => s + h[k], 0);
     const laba = L.labaRugi(db, L.hariIni()).bersih;
@@ -599,24 +598,6 @@
       () => { if (simpan(d => Object.assign(d, data))) selesai('Data dipulihkan'); });
   }
 
-  function contoh() {
-    const k = L.hari(L.hariIni()), t = n => L.isoDariHari(k + n);
-    simpan(d => {
-      d.transaksi.push(tx('masuk', 20000000, t(-90), null, 'Modal awal'));
-      [['Siti Rahma', '0812-0000-0001', 3000000, -45, -12, { tipe: 'nominal', nilai: 10000, tenggang: 0 }, 1000000, -20, { tipe: 'persen', nilai: 10, periode: 'sekali' }, 0],
-       ['Budi Santoso', '0812-0000-0002', 5000000, -20, 10, { tipe: 'persen', nilai: 0.5, tenggang: 3 }, 0, 0, { tipe: 'persen', nilai: 5, periode: 'bulan' }, 250000],
-       ['Dewi Lestari', '0812-0000-0003', 1500000, -60, -30, { tipe: 'tanpa', nilai: 0, tenggang: 0 }, 1500000, -32, { tipe: 'nominal', nilai: 200000, periode: 'sekali' }, 200000]].forEach(([nama, telepon, pokok, a, b, denda, bayar, tb, bunga, bb]) => {
-        const p = idBaru(), l = idBaru();
-        d.peminjam.push({ id: p, nama, telepon, alamat: '', identitas: '', catatan: 'Data contoh' });
-        d.pinjaman.push({ id: l, peminjamId: p, pokok, tanggal: t(a), jatuhTempo: t(b), bunga, denda, macet: null });
-        d.transaksi.push(tx('pencairan', pokok, t(a), l));
-        if (bayar) d.transaksi.push(tx('pokok', bayar, t(tb), l));
-        if (bb) d.transaksi.push(tx('bunga', bb, t(tb), l));
-      });
-    });
-    gambar(); toast('Data contoh ditambahkan');
-  }
-
   let waktuToast;
   function toast(m) {
     const el = $('#toast'); el.textContent = m; el.classList.add('tampil');
@@ -628,7 +609,7 @@
     'tambah-peminjam': () => formPeminjam(), 'ubah-peminjam': formPeminjam, 'hapus-peminjam': hapusPeminjam,
     'tambah-pinjaman': formPinjaman, 'ubah-pinjaman': formUbahPinjaman, 'hapus-pinjaman': hapusPinjaman, macet: tandaiMacet,
     bayar: id => formBayar(id), dana: (id, el) => formDana(el.dataset.jenis), 'lihat-tx': lihatTx, 'hapus-tx': hapusTx,
-    tutup, cadangkan, contoh, pulihkan: () => $('#file').click(),
+    tutup, cadangkan, pulihkan: () => $('#file').click(),
     'atur-pengingat': formPengingat,
     pasang: async () => { const t = tawaranPasang; if (!t) return; tawaranPasang = null; t.prompt(); await t.userChoice; gambar(); },
     'hapus-filter': () => { ui.dari = ui.sampai = ui.jenis = ''; gambar(); },
